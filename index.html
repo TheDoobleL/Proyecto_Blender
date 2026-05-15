@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portfolio 3D | Developer Setup</title>
+    <!-- Modern Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <header id="header">
+      <div class="nav-container">
+        <div class="logo">
+          <span class="logo-accent">&lt;</span>Dev<span class="logo-accent">/&gt;</span>
+        </div>
+        <nav>
+          <ul class="nav-links">
+            <li><a href="#home">Inicio</a></li>
+            <li><a href="#about">Sobre Mí</a></li>
+            <li><a href="#skills">Habilidades</a></li>
+            <li><a href="#projects">Proyectos</a></li>
+            <li><a href="#contact">Contacto</a></li>
+          </ul>
+        </nav>
+        <button id="theme-toggle" class="theme-toggle" aria-label="Cambiar tema">
+          <svg id="sun-icon" class="theme-icon hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+          <svg id="moon-icon" class="theme-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero Section with 3D Canvas -->
+      <section id="home" class="hero">
+        <div class="hero-content">
+          <h1>Hola, soy <span class="highlight">Tu Nombre</span></h1>
+          <p class="subtitle">Desarrollador Frontend & Entusiasta WebGL</p>
+          <a href="#projects" class="btn primary-btn">Ver Proyectos</a>
+        </div>
+        <div id="canvas-container" class="canvas-container">
+          <!-- Three.js Canvas will be injected here -->
+          <div class="loading-indicator" id="loading-indicator">Cargando Escena 3D...</div>
+        </div>
+      </section>
+
+      <!-- About Me -->
+      <section id="about" class="section">
+        <div class="container">
+          <h2 class="section-title">Sobre Mí</h2>
+          <div class="about-grid">
+            <div class="about-text">
+              <p>Soy un desarrollador web apasionado por crear experiencias interactivas y visualmente atractivas. Mi enfoque principal es el desarrollo Frontend, y me encanta explorar nuevas tecnologías como WebGL y Three.js para llevar la web al siguiente nivel.</p>
+              <p>Este portafolio es un proyecto de ingeniería donde integro un entorno 3D modelado en Blender, representando un setup de programación.</p>
+            </div>
+            <div class="about-stats">
+              <div class="stat-card">
+                <h3>Educación</h3>
+                <p>Estudiante de Ingeniería</p>
+              </div>
+              <div class="stat-card">
+                <h3>Intereses</h3>
+                <p>UI/UX, 3D Web, Animaciones</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Skills -->
+      <section id="skills" class="section bg-alt">
+        <div class="container">
+          <h2 class="section-title">Habilidades Técnicas</h2>
+          <div class="skills-grid">
+            <div class="skill-card">
+              <div class="skill-icon">🌐</div>
+              <h3>Frontend</h3>
+              <p>HTML5, CSS3, JavaScript (ES6+), React/Vue</p>
+            </div>
+            <div class="skill-card">
+              <div class="skill-icon">🎨</div>
+              <h3>Diseño y Estilos</h3>
+              <p>CSS Grid, Flexbox, Tailwind, Diseño Responsivo</p>
+            </div>
+            <div class="skill-card">
+              <div class="skill-icon">🧊</div>
+              <h3>3D & Animación</h3>
+              <p>Three.js, Blender, Rive, GSAP</p>
+            </div>
+            <div class="skill-card">
+              <div class="skill-icon">⚙️</div>
+              <h3>Herramientas</h3>
+              <p>Git, Vite, Webpack, NPM</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Projects -->
+      <section id="projects" class="section">
+        <div class="container">
+          <h2 class="section-title">Mis Proyectos</h2>
+          <div class="projects-grid">
+            <!-- Project 1 (Rive Integration Placeholder) -->
+            <div class="project-card">
+              <div class="project-media rive-placeholder" id="rive-container">
+                <!-- El canvas de Rive irá aquí -->
+                <p class="placeholder-text">Espacio reservado para animación Rive</p>
+              </div>
+              <div class="project-info">
+                <h3>Animación Interactiva (Rive)</h3>
+                <p>Una demostración de cómo integrar animaciones vectoriales fluidas en la web.</p>
+                <div class="project-tags">
+                  <span>Rive</span>
+                  <span>JavaScript</span>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Project 2 -->
+            <div class="project-card">
+              <div class="project-media">
+                <div class="generic-placeholder">Aplicación Web</div>
+              </div>
+              <div class="project-info">
+                <h3>App de Gestión</h3>
+                <p>Una SPA desarrollada con tecnologías web modernas para optimizar flujos de trabajo.</p>
+                <div class="project-tags">
+                  <span>React</span>
+                  <span>Node.js</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contact -->
+      <section id="contact" class="section bg-alt">
+        <div class="container">
+          <h2 class="section-title">Contacto</h2>
+          <div class="contact-container">
+            <p class="contact-text">¿Interesado en colaborar o tienes alguna pregunta? ¡No dudes en escribirme!</p>
+            <form class="contact-form" id="contact-form">
+              <div class="form-group">
+                <label for="name">Nombre</label>
+                <input type="text" id="name" required placeholder="Tu nombre">
+              </div>
+              <div class="form-group">
+                <label for="email">Correo Electrónico</label>
+                <input type="email" id="email" required placeholder="tu@email.com">
+              </div>
+              <div class="form-group">
+                <label for="message">Mensaje</label>
+                <textarea id="message" rows="5" required placeholder="¿Cómo puedo ayudarte?"></textarea>
+              </div>
+              <button type="submit" class="btn primary-btn">Enviar Mensaje</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        <p>&copy; 2026 Tu Nombre. Todos los derechos reservados.</p>
+        <div class="social-links">
+          <a href="#">GitHub</a>
+          <a href="#">LinkedIn</a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
