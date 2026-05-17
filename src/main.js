@@ -3,59 +3,106 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 
-// --- 1. Theme Toggler Logic ---
-const themeToggleBtn = document.getElementById('theme-toggle');
-const sunIcon = document.getElementById('sun-icon');
-const moonIcon = document.getElementById('moon-icon');
-const htmlElement = document.documentElement;
+// --- 1. SPA Navigation Logic ---
+const navLinks = document.querySelectorAll('.nav-links a');
+const sectionScreens = document.querySelectorAll('.section-screen');
+const buttonsWithNavigate = document.querySelectorAll('[data-navigate]');
 
-// Function to update the 3D scene background based on theme
-function updateSceneTheme(isDark) {
-    if (!scene) return;
+function navigateTo(targetId) {
+    // Hide all sections
+    sectionScreens.forEach(section => {
+        section.classList.remove('active-screen');
+    });
     
-    // Smooth transition colors
-    const darkColor = new THREE.Color('#0f172a');
-    const lightColor = new THREE.Color('#f8fafc');
+    // Deactivate all links
+    navLinks.forEach(link => {
+        link.classList.remove('active');
+    });
     
-    scene.background = isDark ? darkColor : lightColor;
-    
-    // Optionally, adjust light intensity based on theme
-    if (ambientLight) {
-        ambientLight.intensity = isDark ? 0.5 : 0.8;
+    // Show target section
+    const targetSection = document.getElementById(targetId);
+    if (targetSection) {
+        targetSection.classList.add('active-screen');
     }
-    if (directionalLight) {
-        directionalLight.intensity = isDark ? 1.0 : 1.5;
+    
+    // Activate target link
+    const targetLink = document.querySelector(`.nav-links a[data-target="${targetId}"]`);
+    if (targetLink) {
+        targetLink.classList.add('active');
     }
 }
 
-themeToggleBtn.addEventListener('click', () => {
-    const isDark = htmlElement.getAttribute('data-theme') === 'dark';
-    const newTheme = isDark ? 'light' : 'dark';
-    
-    htmlElement.setAttribute('data-theme', newTheme);
-    
-    if (newTheme === 'dark') {
-        sunIcon.classList.add('hidden');
-        moonIcon.classList.remove('hidden');
-    } else {
-        sunIcon.classList.remove('hidden');
-        moonIcon.classList.add('hidden');
-    }
-    
-    updateSceneTheme(newTheme === 'dark');
+// Add event listeners to nav links
+navLinks.forEach(link => {
+    link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const targetId = link.getAttribute('data-target');
+        navigateTo(targetId);
+    });
 });
 
-// --- 2. Three.js Scene Setup ---
+// Add event listeners to navigation buttons (e.g., ACCESS_PROJECTS)
+buttonsWithNavigate.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const targetId = btn.getAttribute('data-navigate');
+        navigateTo(targetId);
+    });
+});
+
+// --- 2. Interactive Neon Toggle Logic ---
+const neonToggleBtn = document.getElementById('neon-toggle');
+const rootElement = document.documentElement;
+
+// State: 0 = Cyan main, 1 = Magenta main
+let neonState = 0; 
+
+function updateNeonUI() {
+    if (neonState === 0) {
+        rootElement.style.setProperty('--accent-color', 'var(--neon-cyan)');
+        rootElement.style.setProperty('--border-color', 'rgba(0, 243, 255, 0.3)');
+        neonToggleBtn.style.color = 'var(--neon-magenta)';
+        neonToggleBtn.style.borderColor = 'var(--neon-magenta)';
+    } else {
+        rootElement.style.setProperty('--accent-color', 'var(--neon-magenta)');
+        rootElement.style.setProperty('--border-color', 'rgba(255, 0, 255, 0.3)');
+        neonToggleBtn.style.color = 'var(--neon-cyan)';
+        neonToggleBtn.style.borderColor = 'var(--neon-cyan)';
+    }
+}
+
+// Function to update the 3D scene lights based on neon toggle
+function updateSceneLights() {
+    if (!scene) return;
+    
+    // Swap colors between monitor glow and directional light
+    const colorA = 0x00f3ff; // Cyan
+    const colorB = 0xff00ff; // Magenta
+    
+    if (neonState === 0) {
+        monitorGlow.color.setHex(colorA);
+        directionalLight.color.setHex(colorB);
+    } else {
+        monitorGlow.color.setHex(colorB);
+        directionalLight.color.setHex(colorA);
+    }
+}
+
+neonToggleBtn.addEventListener('click', () => {
+    neonState = neonState === 0 ? 1 : 0;
+    updateNeonUI();
+    updateSceneLights();
+});
+
+// --- 3. Three.js Scene Setup (Cyberpunk) ---
 const container = document.getElementById('canvas-container');
 const loadingIndicator = document.getElementById('loading-indicator');
 
 // Scene
 const scene = new THREE.Scene();
-// Set initial background based on HTML theme attribute
-const initialIsDark = htmlElement.getAttribute('data-theme') === 'dark';
-scene.background = new THREE.Color(initialIsDark ? '#0f172a' : '#f8fafc');
-// Optional: add some fog to blend the horizon
-scene.fog = new THREE.FogExp2(initialIsDark ? '#0f172a' : '#f8fafc', 0.05);
+scene.background = new THREE.Color('#050608'); // Deep dark
+// Dark fog for cyberpunk depth
+scene.fog = new THREE.FogExp2('#050608', 0.04);
 
 // Camera
 const camera = new THREE.PerspectiveCamera(
@@ -64,86 +111,110 @@ const camera = new THREE.PerspectiveCamera(
     0.1, 
     100
 );
-// Position camera to look at the setup
-camera.position.set(5, 3, 5);
+camera.position.set(6, 4, 8);
 
 // Renderer
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(container.clientWidth, container.clientHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-// Inject canvas into the container
 container.appendChild(renderer.domElement);
 
 // Controls (Orbit)
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true; // Smooth rotation
+controls.enableDamping = true;
 controls.dampingFactor = 0.05;
-controls.autoRotate = true; // Slowly rotate to show off the scene
-controls.autoRotateSpeed = 0.5;
-controls.enablePan = false; // Disable panning to keep focus on setup
-controls.minDistance = 2; // Min zoom
-controls.maxDistance = 15; // Max zoom
-controls.maxPolarAngle = Math.PI / 2 + 0.1; // Limit rotation to not go below ground
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.3;
+controls.enablePan = false;
+controls.minDistance = 3;
+controls.maxDistance = 20;
+controls.maxPolarAngle = Math.PI / 2 - 0.05; // Don't go below ground
 
-// Lights
-const ambientLight = new THREE.AmbientLight(0xffffff, initialIsDark ? 0.5 : 0.8);
+// Lights - Cyberpunk Setup
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.2); // Low ambient
 scene.add(ambientLight);
 
-const directionalLight = new THREE.DirectionalLight(0xffffff, initialIsDark ? 1.0 : 1.5);
-directionalLight.position.set(5, 10, 7);
+// Magenta directional light
+const directionalLight = new THREE.DirectionalLight(0xff00ff, 2.0);
+directionalLight.position.set(5, 8, -5);
 directionalLight.castShadow = true;
-directionalLight.shadow.mapSize.width = 1024;
-directionalLight.shadow.mapSize.height = 1024;
+directionalLight.shadow.mapSize.width = 2048;
+directionalLight.shadow.mapSize.height = 2048;
 directionalLight.shadow.bias = -0.001;
 scene.add(directionalLight);
 
-// Add a subtle point light to represent a monitor screen glow
-const monitorGlow = new THREE.PointLight(0x3b82f6, 1.5, 5);
-monitorGlow.position.set(0, 1, 0); // Will adjust when model is loaded
+// Cyan monitor glow / point light
+const monitorGlow = new THREE.PointLight(0x00f3ff, 3.0, 10);
+monitorGlow.position.set(0, 1.5, 0); 
 scene.add(monitorGlow);
 
-// --- 3. Model Loader Setup ---
+// Additional subtle rim light
+const rimLight = new THREE.SpotLight(0xffffff, 1.0);
+rimLight.position.set(-5, 5, -5);
+rimLight.lookAt(0, 0, 0);
+scene.add(rimLight);
+
+// --- 4. Model Loader Setup ---
 const gltfLoader = new GLTFLoader();
 
-// Helper to create a placeholder geometry while the real model isn't there
 function createPlaceholder() {
-    const geometry = new THREE.BoxGeometry(2, 1, 1);
+    // Create a generic tech box
+    const geometry = new THREE.BoxGeometry(2, 2, 2);
     const material = new THREE.MeshStandardMaterial({ 
-        color: 0x3b82f6,
-        wireframe: true 
+        color: 0x111111,
+        roughness: 0.2,
+        metalness: 0.8
     });
     const cube = new THREE.Mesh(geometry, material);
-    cube.position.y = 0.5;
+    cube.position.y = 1;
     cube.castShadow = true;
+    cube.receiveShadow = true;
     scene.add(cube);
     
-    // Add a desk plane
-    const planeGeo = new THREE.PlaneGeometry(10, 10);
+    // Add wireframe box for tech feel
+    const wireframeGeo = new THREE.BoxGeometry(2.1, 2.1, 2.1);
+    const wireframeMat = new THREE.MeshBasicMaterial({
+        color: 0x00f3ff,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.3
+    });
+    const wireframe = new THREE.Mesh(wireframeGeo, wireframeMat);
+    wireframe.position.y = 1;
+    scene.add(wireframe);
+    
+    // Add a dark reflective grid plane
+    const planeGeo = new THREE.PlaneGeometry(20, 20);
     const planeMat = new THREE.MeshStandardMaterial({ 
-        color: initialIsDark ? 0x1e293b : 0xe2e8f0,
-        roughness: 0.8
+        color: 0x0a0a0a,
+        roughness: 0.1,
+        metalness: 0.5
     });
     const plane = new THREE.Mesh(planeGeo, planeMat);
     plane.rotation.x = -Math.PI / 2;
     plane.receiveShadow = true;
     scene.add(plane);
+    
+    // Grid helper
+    const gridHelper = new THREE.GridHelper(20, 40, 0x00f3ff, 0x222222);
+    gridHelper.position.y = 0.01;
+    gridHelper.material.opacity = 0.2;
+    gridHelper.material.transparent = true;
+    scene.add(gridHelper);
 }
 
-// TODO: REEMPLAZA ESTA RUTA POR LA DE TU ARCHIVO .GLB CUANDO LO TENGAS LISTO
-const MODEL_URL = ''; // e.g., '/models/developer_setup.glb'
+// TODO: REEMPLAZA ESTA RUTA POR LA DE TU ARCHIVO .GLB
+const MODEL_URL = ''; 
 
 if (MODEL_URL) {
     gltfLoader.load(
         MODEL_URL,
         (gltf) => {
             const model = gltf.scene;
-            
-            // Center and scale the model as needed
             model.position.set(0, 0, 0);
             
-            // Enable shadows for all meshes in the model
             model.traverse((child) => {
                 if (child.isMesh) {
                     child.castShadow = true;
@@ -152,41 +223,43 @@ if (MODEL_URL) {
             });
             
             scene.add(model);
-            
-            // Hide loading indicator
             if (loadingIndicator) loadingIndicator.style.opacity = '0';
         },
         (progress) => {
-            // Optional: Update loading text percentage
             if (loadingIndicator) {
                 const percent = Math.round((progress.loaded / progress.total) * 100);
-                loadingIndicator.innerText = `Cargando 3D... ${percent}%`;
+                loadingIndicator.innerText = `LOADING_DATA: ${percent}%`;
             }
         },
         (error) => {
             console.error('Error loading the GLB model:', error);
             createPlaceholder();
-            if (loadingIndicator) loadingIndicator.innerText = 'Error cargando modelo';
+            if (loadingIndicator) loadingIndicator.innerText = 'SYSTEM_ERROR: MODEL_NOT_FOUND';
+            setTimeout(() => { if (loadingIndicator) loadingIndicator.style.opacity = '0'; }, 2000);
         }
     );
 } else {
-    // If no URL is provided yet, show the placeholder
     createPlaceholder();
-    if (loadingIndicator) loadingIndicator.style.opacity = '0';
+    setTimeout(() => {
+        if (loadingIndicator) {
+            loadingIndicator.style.opacity = '0';
+            setTimeout(() => loadingIndicator.style.display = 'none', 500);
+        }
+    }, 1000);
 }
 
-// --- 4. Animation Loop & Resize Handler ---
+// --- 5. Animation Loop & Resize Handler ---
 const clock = new THREE.Clock();
 
 function animate() {
     requestAnimationFrame(animate);
     
-    // Required if controls.enableDamping or controls.autoRotate are set
     controls.update();
     
-    // Animate monitor glow slightly for effect
+    // Flicker monitor glow slightly
     const elapsedTime = clock.getElapsedTime();
-    monitorGlow.intensity = 1.5 + Math.sin(elapsedTime * 2) * 0.2;
+    const flicker = Math.random() * 0.2;
+    monitorGlow.intensity = 3.0 + Math.sin(elapsedTime * 4) * 0.5 + flicker;
 
     renderer.render(scene, camera);
 }

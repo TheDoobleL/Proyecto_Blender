@@ -4,174 +4,188 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Portfolio 3D | Developer Setup</title>
-    <!-- Modern Font -->
+    <title>Portfolio 3D | Cyberpunk Setup</title>
+    <!-- Futuristic Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   </head>
   <body>
-    <header id="header">
-      <div class="nav-container">
-        <div class="logo">
-          <span class="logo-accent">&lt;</span>Dev<span class="logo-accent">/&gt;</span>
-        </div>
-        <nav>
-          <ul class="nav-links">
-            <li><a href="#home">Inicio</a></li>
-            <li><a href="#about">Sobre Mí</a></li>
-            <li><a href="#skills">Habilidades</a></li>
-            <li><a href="#projects">Proyectos</a></li>
-            <li><a href="#contact">Contacto</a></li>
-          </ul>
-        </nav>
-        <button id="theme-toggle" class="theme-toggle" aria-label="Cambiar tema">
-          <svg id="sun-icon" class="theme-icon hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
-          <svg id="moon-icon" class="theme-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-        </button>
-      </div>
-    </header>
+    <!-- Fondo 3D fijo -->
+    <div id="canvas-container" class="canvas-container">
+      <div class="loading-indicator" id="loading-indicator">INITIATING SEQUENCE...</div>
+    </div>
 
-    <main>
-      <!-- Hero Section with 3D Canvas -->
-      <section id="home" class="hero">
-        <div class="hero-content">
-          <h1>Hola, soy <span class="highlight">Tu Nombre</span></h1>
-          <p class="subtitle">Desarrollador Frontend & Entusiasta WebGL</p>
-          <a href="#projects" class="btn primary-btn">Ver Proyectos</a>
-        </div>
-        <div id="canvas-container" class="canvas-container">
-          <!-- Three.js Canvas will be injected here -->
-          <div class="loading-indicator" id="loading-indicator">Cargando Escena 3D...</div>
-        </div>
-      </section>
-
-      <!-- About Me -->
-      <section id="about" class="section">
-        <div class="container">
-          <h2 class="section-title">Sobre Mí</h2>
-          <div class="about-grid">
-            <div class="about-text">
-              <p>Soy un desarrollador web apasionado por crear experiencias interactivas y visualmente atractivas. Mi enfoque principal es el desarrollo Frontend, y me encanta explorar nuevas tecnologías como WebGL y Three.js para llevar la web al siguiente nivel.</p>
-              <p>Este portafolio es un proyecto de ingeniería donde integro un entorno 3D modelado en Blender, representando un setup de programación.</p>
-            </div>
-            <div class="about-stats">
-              <div class="stat-card">
-                <h3>Educación</h3>
-                <p>Estudiante de Ingeniería</p>
-              </div>
-              <div class="stat-card">
-                <h3>Intereses</h3>
-                <p>UI/UX, 3D Web, Animaciones</p>
-              </div>
-            </div>
+    <!-- UI Overlay -->
+    <div id="ui-layer">
+      <header id="header">
+        <div class="nav-container">
+          <div class="logo">
+            <span class="logo-accent">&lt;</span>SYS<span class="logo-accent">.DEV/&gt;</span>
           </div>
+          <nav>
+            <ul class="nav-links">
+              <li><a href="#home" class="active" data-target="home">INICIO</a></li>
+              <li><a href="#about" data-target="about">SOBRE MÍ</a></li>
+              <li><a href="#skills" data-target="skills">HABILIDADES</a></li>
+              <li><a href="#projects" data-target="projects">PROYECTOS</a></li>
+              <li><a href="#contact" data-target="contact">CONTACTO</a></li>
+            </ul>
+          </nav>
+          <!-- Interactividad 3D: Cambiar luces -->
+          <button id="neon-toggle" class="neon-toggle" aria-label="Cambiar Luces Neón">
+            <svg class="neon-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+            <span class="btn-text">TOGGLE NEON</span>
+          </button>
         </div>
-      </section>
+      </header>
 
-      <!-- Skills -->
-      <section id="skills" class="section bg-alt">
-        <div class="container">
-          <h2 class="section-title">Habilidades Técnicas</h2>
-          <div class="skills-grid">
-            <div class="skill-card">
-              <div class="skill-icon">🌐</div>
-              <h3>Frontend</h3>
-              <p>HTML5, CSS3, JavaScript (ES6+), React/Vue</p>
-            </div>
-            <div class="skill-card">
-              <div class="skill-icon">🎨</div>
-              <h3>Diseño y Estilos</h3>
-              <p>CSS Grid, Flexbox, Tailwind, Diseño Responsivo</p>
-            </div>
-            <div class="skill-card">
-              <div class="skill-icon">🧊</div>
-              <h3>3D & Animación</h3>
-              <p>Three.js, Blender, Rive, GSAP</p>
-            </div>
-            <div class="skill-card">
-              <div class="skill-icon">⚙️</div>
-              <h3>Herramientas</h3>
-              <p>Git, Vite, Webpack, NPM</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Projects -->
-      <section id="projects" class="section">
-        <div class="container">
-          <h2 class="section-title">Mis Proyectos</h2>
-          <div class="projects-grid">
-            <!-- Project 1 (Rive Integration Placeholder) -->
-            <div class="project-card">
-              <div class="project-media rive-placeholder" id="rive-container">
-                <!-- El canvas de Rive irá aquí -->
-                <p class="placeholder-text">Espacio reservado para animación Rive</p>
+      <main class="content-wrapper">
+        <!-- Hero Section -->
+        <section id="home" class="section-screen active-screen">
+          <div class="hero-content glass-panel">
+            <div class="profile-avatar">
+              <!-- Placeholder para avatar futurista -->
+              <div class="avatar-glow">
+                <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Cyberpunk&backgroundColor=transparent" alt="Avatar" />
               </div>
-              <div class="project-info">
-                <h3>Animación Interactiva (Rive)</h3>
-                <p>Una demostración de cómo integrar animaciones vectoriales fluidas en la web.</p>
-                <div class="project-tags">
-                  <span>Rive</span>
-                  <span>JavaScript</span>
+            </div>
+            <h1 class="glitch-text" data-text="Tu Nombre">Tu Nombre</h1>
+            <p class="subtitle terminal-text">> DEVELOPER_FRONTEND</p>
+            <p class="subtitle terminal-text">> ENTHUSIAST_WEBGL</p>
+            <button class="btn primary-btn cyber-btn mt-4" data-navigate="projects">ACCESS_PROJECTS()</button>
+          </div>
+        </section>
+
+        <!-- About Me -->
+        <section id="about" class="section-screen">
+          <div class="container glass-panel">
+            <h2 class="section-title">DATOS PERSONALES</h2>
+            <div class="about-grid">
+              <div class="about-text terminal-text">
+                <p>> Procesando información...</p>
+                <p>> Soy un desarrollador web apasionado por crear experiencias interactivas y visualmente atractivas. Mi enfoque principal es el desarrollo Frontend, y me encanta explorar nuevas tecnologías como WebGL y Three.js.</p>
+                <p>> Este portafolio es un proyecto de ingeniería donde integro un entorno 3D modelado en Blender, representando mi setup de programación ideal en el metaverso.</p>
+              </div>
+              <div class="about-stats">
+                <div class="stat-card cyber-card">
+                  <h3 class="accent-text">ESTADO</h3>
+                  <p>Estudiante de Ingeniería</p>
                 </div>
-              </div>
-            </div>
-            
-            <!-- Project 2 -->
-            <div class="project-card">
-              <div class="project-media">
-                <div class="generic-placeholder">Aplicación Web</div>
-              </div>
-              <div class="project-info">
-                <h3>App de Gestión</h3>
-                <p>Una SPA desarrollada con tecnologías web modernas para optimizar flujos de trabajo.</p>
-                <div class="project-tags">
-                  <span>React</span>
-                  <span>Node.js</span>
+                <div class="stat-card cyber-card">
+                  <h3 class="accent-text">MÓDULOS DE INTERÉS</h3>
+                  <p>UI/UX, 3D Web, Simulaciones</p>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- Contact -->
-      <section id="contact" class="section bg-alt">
+        <!-- Skills -->
+        <section id="skills" class="section-screen">
+          <div class="container glass-panel">
+            <h2 class="section-title">MATRIZ DE HABILIDADES</h2>
+            <div class="skills-grid">
+              <div class="skill-card cyber-card">
+                <div class="skill-icon neon-text-cyan">🌐</div>
+                <h3>FRONTEND</h3>
+                <p>HTML5, CSS3, JS (ES6+), React</p>
+              </div>
+              <div class="skill-card cyber-card">
+                <div class="skill-icon neon-text-magenta">🎨</div>
+                <h3>UI_DESIGN</h3>
+                <p>Grid, Flexbox, Tailwind, Cyber-UI</p>
+              </div>
+              <div class="skill-card cyber-card">
+                <div class="skill-icon neon-text-cyan">🧊</div>
+                <h3>3D_ENGINE</h3>
+                <p>Three.js, Blender, Rive, GSAP</p>
+              </div>
+              <div class="skill-card cyber-card">
+                <div class="skill-icon neon-text-magenta">⚙️</div>
+                <h3>SYSTEMS</h3>
+                <p>Git, Vite, Webpack, Node.js</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Projects -->
+        <section id="projects" class="section-screen">
+          <div class="container glass-panel">
+            <h2 class="section-title">ARCHIVOS DE PROYECTO</h2>
+            <div class="projects-grid">
+              <!-- Project 1 (Rive Integration Placeholder) -->
+              <div class="project-card cyber-card">
+                <div class="project-media rive-placeholder" id="rive-container">
+                  <p class="placeholder-text blink">> ESPACIO_ASIGNADO: RIVE_CANVAS</p>
+                </div>
+                <div class="project-info">
+                  <h3 class="accent-text">ANIMACIÓN VECTORIAL (RIVE)</h3>
+                  <p>Integración de animaciones fluidas interactivas en la web.</p>
+                  <div class="project-tags">
+                    <span class="cyber-tag">Rive</span>
+                    <span class="cyber-tag">JavaScript</span>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Project 2 -->
+              <div class="project-card cyber-card">
+                <div class="project-media">
+                  <div class="generic-placeholder">SYSTEM_UI</div>
+                </div>
+                <div class="project-info">
+                  <h3 class="accent-text">APP_DE_GESTIÓN</h3>
+                  <p>SPA desarrollada para optimizar flujos de datos corporativos.</p>
+                  <div class="project-tags">
+                    <span class="cyber-tag">React</span>
+                    <span class="cyber-tag">API</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Contact -->
+        <section id="contact" class="section-screen">
+          <div class="container glass-panel">
+            <h2 class="section-title">ESTABLECER_CONEXIÓN</h2>
+            <div class="contact-container">
+              <p class="contact-text terminal-text">> ¿Iniciar protocolo de comunicación? Rellene los parámetros requeridos.</p>
+              <form class="contact-form cyber-form" id="contact-form">
+                <div class="form-group">
+                  <label for="name">ID_USUARIO (Nombre)</label>
+                  <input type="text" id="name" required placeholder="Ingresar identificador...">
+                </div>
+                <div class="form-group">
+                  <label for="email">NODO_DE_RED (Email)</label>
+                  <input type="email" id="email" required placeholder="usuario@red.com">
+                </div>
+                <div class="form-group">
+                  <label for="message">CARGA_ÚTIL (Mensaje)</label>
+                  <textarea id="message" rows="5" required placeholder="Transmisión..."></textarea>
+                </div>
+                <button type="submit" class="btn primary-btn cyber-btn mt-4">EJECUTAR_TRANSMISIÓN()</button>
+              </form>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer>
         <div class="container">
-          <h2 class="section-title">Contacto</h2>
-          <div class="contact-container">
-            <p class="contact-text">¿Interesado en colaborar o tienes alguna pregunta? ¡No dudes en escribirme!</p>
-            <form class="contact-form" id="contact-form">
-              <div class="form-group">
-                <label for="name">Nombre</label>
-                <input type="text" id="name" required placeholder="Tu nombre">
-              </div>
-              <div class="form-group">
-                <label for="email">Correo Electrónico</label>
-                <input type="email" id="email" required placeholder="tu@email.com">
-              </div>
-              <div class="form-group">
-                <label for="message">Mensaje</label>
-                <textarea id="message" rows="5" required placeholder="¿Cómo puedo ayudarte?"></textarea>
-              </div>
-              <button type="submit" class="btn primary-btn">Enviar Mensaje</button>
-            </form>
+          <p class="terminal-text">&copy; 2026 SYS.DEV // RED: SEGURA</p>
+          <div class="social-links">
+            <a href="#" class="cyber-link">[ GITHUB ]</a>
+            <a href="#" class="cyber-link">[ LINKEDIN ]</a>
           </div>
         </div>
-      </section>
-    </main>
-
-    <footer>
-      <div class="container">
-        <p>&copy; 2026 Tu Nombre. Todos los derechos reservados.</p>
-        <div class="social-links">
-          <a href="#">GitHub</a>
-          <a href="#">LinkedIn</a>
-        </div>
-      </div>
-    </footer>
+      </footer>
+    </div>
 
     <script type="module" src="/src/main.js"></script>
   </body>
