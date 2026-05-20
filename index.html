@@ -17,31 +17,39 @@
     </div>
 
     <!-- UI Overlay -->
-    <div id="ui-layer">
+        <div id="ui-layer">
+      <!-- Particles canvas (visual effect, non-interactive) -->
+      <canvas id="particles-canvas" class="particles-canvas" aria-hidden="true"></canvas>
       <header id="header">
         <div class="nav-container">
-          <div class="logo">
-            <span class="logo-accent">&lt;</span>SYS<span class="logo-accent">.DEV/&gt;</span>
+          <div class="nav-left">
+            <div class="logo">
+              <span class="logo-accent">&lt;</span>Parzival 3D<span class="logo-accent">/&gt;</span>
+            </div>
           </div>
-          <!-- Botón de menú hamburguesa para móviles -->
-          <button id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Abrir menú">
-            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--neon-cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="3" y1="12" x2="21" y2="12"></line>
-              <line x1="3" y1="6" x2="21" y2="6"></line>
-              <line x1="3" y1="18" x2="21" y2="18"></line>
-            </svg>
-          </button>
-          <nav>
-            <ul class="nav-links">
-              <li><a href="#home" class="active" data-target="home">INICIO</a></li>
-              <li><a href="#about" data-target="about">SOBRE MÍ</a></li>
-              <li><a href="#skills" data-target="skills">HABILIDADES</a></li>
-              <li><a href="#projects" data-target="projects">PROYECTOS</a></li>
-              <li><a href="#contact" data-target="contact">CONTACTO</a></li>
-            </ul>
-          </nav>
-          <!-- Controles Globales -->
-          <div class="global-controls">
+          <div class="nav-center">
+            <!-- Botón de menú hamburguesa para móviles -->
+            <button id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Abrir menú">
+              <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--neon-cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+              </svg>
+            </button>
+            <nav>
+              <ul class="nav-links">
+                <li><a href="#home" class="active" data-target="home">INICIO</a></li>
+                <li><a href="#about" data-target="about">SOBRE MÍ</a></li>
+                <li><a href="#skills" data-target="skills">HABILIDADES</a></li>
+                <li><a href="#projects" data-target="projects">PROYECTOS</a></li>
+                <li><a href="#contact" data-target="contact">CONTACTO</a></li>
+              </ul>
+            </nav>
+          </div>
+          <div class="nav-right">
+            <!-- Controles Globales -->
+            <!-- Controles Globales -->
+            <div class="global-controls">
             <button id="global-theme-toggle" class="cyber-btn-icon" aria-label="Cambiar Tema">
               <!-- SVG de Sol (por defecto para cambiar a claro) -->
               <svg id="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -74,14 +82,24 @@
       <main class="content-wrapper">
         <!-- Hero Section -->
         <section id="home" class="section-screen active-screen">
-          <div class="hero-content glass-panel text-center minimalist-hero">
-            <div class="profile-avatar mx-auto">
-              <!-- Avatar del usuario -->
-              <div class="avatar-glow">
-                <img src="/perfil.jpg" alt="Luis Enrique Carrillo Lopez" />
+          <div class="hero-content glass-panel text-center minimalist-hero presentation-card">
+            <div class="hero-grid">
+              <div class="hero-media">
+                <div class="profile-avatar mx-auto">
+                  <!-- Avatar del usuario (más grande en escritorio) -->
+                  <div class="avatar-glow">
+                    <img src="/perfil.jpg" alt="Luis Enrique Carrillo Lopez" />
+                  </div>
+                </div>
+              </div>
+              <div class="hero-text">
+                <h1 class="glitch-text" data-text="Luis Enrique Carrillo Lopez">Luis Enrique Carrillo Lopez</h1>
+                <p class="subtitle terminal-text">Estudiante de Ingeniería en Sistemas Computacionales — Apasionado por Blender, modelado 3D y diseño de experiencias digitales.</p>
+                <div class="hero-cta mt-4">
+                  <a href="#about" data-navigate="about" id="conoce-mas-btn" class="btn primary-btn cyber-btn">Conoce más</a>
+                </div>
               </div>
             </div>
-            <h1 class="glitch-text" data-text="Luis Enrique Carrillo Lopez">Luis Enrique Carrillo Lopez</h1>
           </div>
         </section>
 
@@ -152,8 +170,8 @@
             <h2 class="section-title">ARCHIVOS DE PROYECTO</h2>
             <div class="projects-grid">
               <!-- Project 1 (Blender 3D Setup) -->
-              <div class="project-card cyber-card featured-project">
-                <div class="project-media" id="project-3d-container" style="position: relative; overflow: hidden; background: #050608;">
+              <div class="project-card cyber-card large-project">
+                <div class="project-media large" id="project-3d-container" style="position: relative; overflow: hidden; background: #050608;">
                   <p class="placeholder-text blink terminal-text" id="project-3d-loading" style="position: absolute; z-index: 2; top: 50%; left: 50%; transform: translate(-50%, -50%);">> CARGANDO_ENTORNO...</p>
                 </div>
                 <div class="project-info">
@@ -187,16 +205,17 @@
               </div>
               
               <!-- Project 2 -->
-              <div class="project-card cyber-card">
-                <div class="project-media">
-                  <div class="generic-placeholder">SYSTEM_UI</div>
+              <div class="project-card cyber-card large-project">
+                <div class="project-media large">
+                  <!-- GIF subido a /public -->
+                  <img src="/demo.gif" alt="Animated Login Bear" class="project-image" />
                 </div>
                 <div class="project-info">
-                  <h3 class="accent-text">APP_DE_GESTIÓN</h3>
-                  <p>SPA desarrollada para optimizar flujos de datos corporativos.</p>
+                  <h3 class="accent-text">Animated Login Bear</h3>
+                  <p>Micro-proyecto con animación GIF para ilustrar un login interactivo y amigable.</p>
                   <div class="project-tags">
-                    <span class="cyber-tag">React</span>
-                    <span class="cyber-tag">API</span>
+                    <span class="cyber-tag">Animation</span>
+                    <span class="cyber-tag">UI</span>
                   </div>
                 </div>
               </div>
@@ -259,10 +278,10 @@
 
       <footer>
         <div class="container">
-          <p class="terminal-text">&copy; 2026 SYS.DEV // RED: SEGURA</p>
-          <div class="social-links">
-            <a href="#" class="cyber-link">[ GITHUB ]</a>
-            <a href="#" class="cyber-link">[ LINKEDIN ]</a>
+          <p class="terminal-text">&copy; 2026 Parzival 3D // RED: SEGURA</p>
+            <div class="social-links">
+            <a href="https://github.com/TheDoobleL" target="_blank" rel="noopener noreferrer" class="cyber-link">[ GITHUB ]</a>
+            <a href="#contact" data-navigate="contact" class="cyber-link">[ CONTACTO ]</a>
           </div>
         </div>
       </footer>

@@ -3,6 +3,71 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 
+// --- Particles Background (lightweight) ---
+function initParticles() {
+    const canvas = document.getElementById('particles-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    let w = canvas.width = window.innerWidth;
+    let h = canvas.height = window.innerHeight;
+
+    const particles = [];
+    const count = Math.max(18, Math.round((w * h) / 90000));
+
+    function rand(min, max) { return Math.random() * (max - min) + min }
+
+    for (let i = 0; i < count; i++) {
+        particles.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            vx: rand(-0.3, 0.3),
+            vy: rand(-0.05, 0.05),
+            r: rand(0.6, 3.5),
+            hue: Math.random() > 0.5 ? 190 : 320,
+            alpha: rand(0.05, 0.25)
+        });
+    }
+
+    function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+
+    function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (const p of particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.x < -50) p.x = w + 50;
+            if (p.x > w + 50) p.x = -50;
+            if (p.y < -50) p.y = h + 50;
+            if (p.y > h + 50) p.y = -50;
+
+            const grd = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 8);
+            grd.addColorStop(0, `hsla(${p.hue},100%,65%,${p.alpha})`);
+            grd.addColorStop(0.4, `hsla(${p.hue},100%,60%,${p.alpha * 0.45})`);
+            grd.addColorStop(1, 'rgba(0,0,0,0)');
+
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.fillStyle = grd;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r * 6, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.globalCompositeOperation = 'source-over';
+        requestAnimationFrame(draw);
+    }
+
+    requestAnimationFrame(draw);
+}
+
+// Initialize particles after DOM is ready
+window.addEventListener('load', () => {
+    initParticles();
+});
+
 // --- 1. SPA Navigation Logic ---
 const navLinks = document.querySelectorAll('.nav-links a');
 const navLinksContainer = document.querySelector('.nav-links');
@@ -56,6 +121,11 @@ navLinks.forEach(link => {
         e.preventDefault();
         const targetId = link.getAttribute('data-target');
         navigateTo(targetId);
+        // Smooth scroll to the section after activation
+        setTimeout(() => {
+            const el = document.getElementById(targetId);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 80);
     });
 });
 
@@ -65,6 +135,11 @@ buttonsWithNavigate.forEach(btn => {
         e.preventDefault();
         const targetId = btn.getAttribute('data-navigate');
         navigateTo(targetId);
+        // Smooth scroll to the section after activation (small delay to allow layout update)
+        setTimeout(() => {
+            const el = document.getElementById(targetId);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 80);
     });
 });
 

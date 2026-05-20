@@ -5,23 +5,24 @@
   --bg-glass: rgba(10, 15, 25, 0.7);
   --text-main: #e0f2fe;
   --text-muted: #94a3b8;
-  
+
   --neon-cyan: #00f3ff;
   --neon-magenta: #ff00ff;
-  
+
   --accent-color: var(--neon-cyan);
   --accent-hover: #00c3cc;
-  
+
   --card-bg: rgba(15, 23, 42, 0.6);
   --border-color: rgba(0, 243, 255, 0.3);
   --header-bg: rgba(5, 6, 8, 0.85);
-  
+
   --shadow-neon-cyan: 0 0 10px rgba(0, 243, 255, 0.5), 0 0 20px rgba(0, 243, 255, 0.3);
   --shadow-neon-magenta: 0 0 10px rgba(255, 0, 255, 0.5), 0 0 20px rgba(255, 0, 255, 0.3);
-  
+
   --font-heading: 'Orbitron', sans-serif;
   --font-body: 'Rajdhani', sans-serif;
   --font-mono: 'Share Tech Mono', monospace;
+  --header-height: 72px;
 }
 
 /* Light Theme Variables */
@@ -30,17 +31,15 @@
   --bg-glass: rgba(255, 255, 255, 0.85);
   --text-main: #0f172a;
   --text-muted: #475569;
-  
+
   --neon-cyan: #0284c7; /* Tonos más oscuros para modo claro */
   --neon-magenta: #db2777;
-  
+
   --accent-color: var(--neon-cyan);
-  --accent-hover: #0369a1;
-  
   --card-bg: rgba(241, 245, 249, 0.8);
   --border-color: rgba(2, 132, 199, 0.4);
   --header-bg: rgba(248, 250, 252, 0.9);
-  
+
   --shadow-neon-cyan: 0 4px 15px rgba(2, 132, 199, 0.2);
   --shadow-neon-magenta: 0 4px 15px rgba(219, 39, 119, 0.2);
 }
@@ -90,6 +89,18 @@ a {
   height: 100%;
 }
 
+/* Particles canvas (overlay effect) - keep behind UI content */
+.particles-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 5; /* Lower than UI layer but above background canvas */
+  mix-blend-mode: screen;
+}
+
 .loading-indicator {
   position: absolute;
   top: 50%;
@@ -118,8 +129,8 @@ a {
 /* UI Layer (Overlay) */
 #ui-layer {
   position: relative;
-  z-index: 10;
-  height: 100vh;
+  z-index: 20; /* Ensure UI sits above the 3D canvas */
+  min-height: 100vh; /* Allow UI to grow with content instead of fixed viewport height */
   display: flex;
   flex-direction: column;
   pointer-events: none; /* Let clicks pass through to canvas by default */
@@ -145,7 +156,7 @@ header, .glass-panel, footer {
   padding: 3rem;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
   position: relative;
-  overflow: hidden;
+  overflow: visible; /* Allow content to expand and not be clipped */
 }
 
 /* Cyberpunk decorative elements on panels */
@@ -168,24 +179,31 @@ header, .glass-panel, footer {
 
 .section-title {
   font-family: var(--font-heading);
-  font-size: 2.5rem;
+  /* Responsive title sizing to avoid awkward line breaks */
+  font-size: clamp(1.6rem, 1.8rem + 1.2vw, 2.5rem);
   font-weight: 700;
-  margin-bottom: 2.5rem;
-  text-align: left;
+  margin-bottom: 1.5rem;
+  text-align: center;
   color: var(--text-main);
   text-transform: uppercase;
-  letter-spacing: 3px;
+  letter-spacing: 2.5px;
   border-bottom: 1px solid var(--border-color);
-  padding-bottom: 0.5rem;
+  padding-bottom: 0.6rem;
 }
 
 /* Header & Navigation */
 header {
+  position: fixed;
+  top: 0;
+  left: 0;
   width: 100%;
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
   background-color: var(--header-bg);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border-color);
-  z-index: 100; /* Asegura que el header quede por encima */
+  z-index: 9999; /* Asegura que el header quede por encima */
 }
 
 /* Mobile Menu Button */
@@ -204,8 +222,18 @@ header {
   align-items: center;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 1rem 2rem;
+  padding: 0 2.5rem; /* horizontal padding; vertical spacing handled by header height */
+  height: 100%;
 }
+
+.nav-left, .nav-center, .nav-right {
+  display: flex;
+  align-items: center;
+}
+
+.nav-left { flex: 0 0 auto; }
+.nav-center { flex: 1 1 auto; justify-content: center; }
+.nav-right { flex: 0 0 auto; }
 
 .logo {
   font-family: var(--font-heading);
@@ -222,7 +250,8 @@ header {
 nav ul {
   display: flex;
   list-style: none;
-  gap: 2rem;
+  gap: 2.4rem; /* más separación entre secciones del menú */
+  align-items: center; /* Alinear verticalmente los items del menú */
 }
 
 nav a {
@@ -233,6 +262,7 @@ nav a {
   transition: all 0.2s ease;
   padding: 0.5rem 1rem;
   border: 1px solid transparent;
+  white-space: nowrap; /* Evitar quiebre de texto en los enlaces */
 }
 
 nav a:hover, nav a.active {
@@ -368,12 +398,13 @@ nav a:hover, nav a.active {
 .content-wrapper {
   flex: 1;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
+  align-items: flex-start; /* start from top so fixed header doesn't overlap centered content */
+  justify-content: flex-start;
+  padding: calc(var(--header-height) + 1rem) 2rem 2rem 2rem; /* top padding to avoid content hidden under fixed header */
   position: relative;
   overflow-y: auto;
-  pointer-events: none; /* Let clicks pass to canvas */
+  -webkit-overflow-scrolling: touch;
+  pointer-events: auto; /* enable interactions */
 }
 
 /* Hide scrollbar for wrapper */
@@ -393,6 +424,13 @@ nav a:hover, nav a.active {
   max-width: 1200px;
   margin: auto;
   animation: fadeIn 0.4s ease-out forwards;
+  position: relative; /* keep natural document flow */
+}
+
+/* Make vertical flow explicit and add breathing room between sections */
+.section-screen {
+  padding: 2rem 0; /* vertical padding inside each section */
+  margin-bottom: 2.5rem; /* spacing between sections */
 }
 
 .section-screen.active-screen {
@@ -454,8 +492,44 @@ nav a:hover, nav a.active {
 }
 
 /* Hero Section */
+/* Hero / Presentation */
 .hero-content {
-  max-width: 600px;
+  max-width: 1100px;
+  width: 100%;
+  text-align: center;
+}
+
+.presentation-card {
+  padding: 2rem;
+}
+
+.presentation-card {
+  border-left: 6px solid var(--accent-color);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.6), 0 0 30px rgba(0,243,255,0.03) inset;
+  background: rgba(5,6,8,0.94); /* Make presentation background more opaque to hide 3D behind */
+  position: relative;
+  z-index: 30; /* Sit above particles and canvas */
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.hero-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
   text-align: left;
 }
 
@@ -480,9 +554,9 @@ nav a:hover, nav a.active {
 }
 
 .profile-avatar {
-  margin-bottom: 2rem;
-  width: 150px;
-  height: 150px;
+  margin-bottom: 1rem;
+  width: clamp(140px, 22vw, 340px);
+  height: clamp(140px, 22vw, 340px);
 }
 
 .avatar-glow {
@@ -509,7 +583,7 @@ nav a:hover, nav a.active {
   object-fit: cover;
   border-radius: 50%;
   transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.6s ease;
-  filter: contrast(1.1) brightness(1.1);
+  filter: contrast(1.05) brightness(1.03);
 }
 
 .avatar-glow:hover img {
@@ -519,14 +593,19 @@ nav a:hover, nav a.active {
 
 .hero-content h1 {
   font-family: var(--font-heading);
-  font-size: 4rem;
+  /* Responsive heading to avoid word overflow */
+  font-size: clamp(2.2rem, 3.6rem + 1.6vw, 4rem);
   font-weight: 900;
-  line-height: 1.2;
-  margin-bottom: 0;
+  line-height: 1.08;
+  margin: 0 0 0.5rem 0;
   text-transform: uppercase;
   color: #fff;
   text-shadow: 2px 2px 0px var(--neon-magenta), -2px -2px 0px var(--neon-cyan);
   transition: text-shadow 0.3s ease;
+  /* Avoid breaking words awkwardly */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  hyphens: manual;
 }
 
 .hero-content h1:hover {
@@ -534,21 +613,23 @@ nav a:hover, nav a.active {
 }
 
 .hero-content .subtitle {
-  font-size: 1.25rem;
-  margin-bottom: 0.5rem;
+  font-size: clamp(0.95rem, 0.9rem + 0.8vw, 1.2rem);
+  margin-bottom: 0.75rem;
+  color: var(--text-muted);
 }
 
 /* About Section */
 .about-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 3rem;
+  gap: 2.5rem;
   align-items: start;
 }
 
 .about-text p {
   margin-bottom: 1rem;
-  font-size: 1.1rem;
+  font-size: clamp(0.98rem, 0.9rem + 0.6vw, 1.1rem);
+  line-height: 1.6;
 }
 
 .about-stats {
@@ -599,15 +680,20 @@ nav a:hover, nav a.active {
 /* Projects Section */
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2.5rem;
+  grid-template-columns: 1fr; /* Una sola columna vertical */
+  gap: 3rem; /* Espacio vertical entre proyectos */
+}
+
+/* Asegurar que cada project-card ocupe todo el ancho disponible */
+.project-card.large-project {
+  width: 100%;
 }
 
 .project-card {
   display: flex;
   flex-direction: column;
   padding: 0;
-  overflow: hidden;
+  overflow: visible; /* Prevent internal clipping when content grows */
 }
 
 /* Featured Project Layout */
@@ -615,9 +701,9 @@ nav a:hover, nav a.active {
   grid-column: 1 / -1; /* Ocupa todas las columnas disponibles */
 }
 
-.featured-project .project-media {
-  height: 65vh; /* Ocupa aproximadamente el 65% del alto de la pantalla */
-  min-height: 450px; /* Asegura un mínimo generoso */
+.project-media.large {
+  min-height: 65vh; /* Allow section to grow with content while keeping a large minimum */
+  min-height: 450px; /* Ensures a practical minimum */
   touch-action: none; /* Crucial para evitar que la pantalla haga scroll al rotar el modelo 3D en móvil */
 }
 
@@ -628,6 +714,13 @@ nav a:hover, nav a.active {
   align-items: center;
   justify-content: center;
   border-bottom: 1px solid var(--border-color);
+}
+
+.project-media .project-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Mantiene relación de aspecto y cubre el contenedor */
+  display: block;
 }
 
 .rive-placeholder {
@@ -828,6 +921,36 @@ footer .container {
 }
 
 /* Responsive Design */
+@media (min-width: 900px) {
+  .hero-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  .hero-text {
+    padding-left: 1rem;
+  }
+  .minimalist-hero {
+    padding: 3.5rem 3rem;
+  }
+  .presentation-card {
+    padding: 3rem 3.5rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .section-title {
+    text-align: left;
+  }
+  .hero-text {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .hero-text h1 {
+    margin-bottom: 0.4rem;
+    letter-spacing: 1px;
+  }
+}
 @media (max-width: 900px) {
   .hero-content h1 {
     font-size: 3rem;
@@ -867,6 +990,7 @@ footer .container {
   }
   .nav-links a {
     font-size: 1.5rem; /* Letras más grandes para tocar fácil en móvil */
+    white-space: nowrap; /* Mantener enlaces en una sola línea en móvil */
   }
   .glass-panel {
     padding: 1.5rem;
@@ -876,12 +1000,35 @@ footer .container {
   }
   /* Ajustes móviles para el Setup Gamer 3D */
   .featured-project .project-media {
-    height: 50vh;
+    min-height: 50vh;
+    min-height: 350px;
+  }
+
+  /* Mobile adjustments for any large project media */
+  .project-media.large {
+    min-height: 50vh;
     min-height: 350px;
   }
   footer .container {
     flex-direction: column;
     gap: 1rem;
     text-align: center;
+  }
+
+  /* Mobile header adjustments */
+  :root {
+    --header-height: 64px;
+  }
+
+  .nav-container {
+    padding: 0 1rem;
+  }
+
+  nav ul {
+    gap: 1rem;
+  }
+
+  .logo {
+    font-size: 1.15rem;
   }
 }
