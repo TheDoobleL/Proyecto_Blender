@@ -40,13 +40,34 @@
               <li><a href="#contact" data-target="contact">CONTACTO</a></li>
             </ul>
           </nav>
-          <!-- Interactividad 3D: Cambiar luces -->
-          <button id="neon-toggle" class="neon-toggle" aria-label="Cambiar Luces Neón">
-            <svg class="neon-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-            </svg>
-            <span class="btn-text">TOGGLE NEON</span>
-          </button>
+          <!-- Controles Globales -->
+          <div class="global-controls">
+            <button id="global-theme-toggle" class="cyber-btn-icon" aria-label="Cambiar Tema">
+              <!-- SVG de Sol (por defecto para cambiar a claro) -->
+              <svg id="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+              </svg>
+              <!-- SVG de Luna (oculto por defecto) -->
+              <svg id="theme-icon-moon" style="display: none;" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+              </svg>
+            </button>
+            <!-- Interactividad 3D: Cambiar luces abstractas -->
+            <button id="neon-toggle" class="neon-toggle" aria-label="Cambiar Luces Neón">
+              <svg class="neon-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+              </svg>
+              <span class="btn-text">TOGGLE NEON</span>
+            </button>
+          </div>
         </div>
       </header>
 
@@ -138,6 +159,25 @@
                 <div class="project-info">
                   <h3 class="accent-text">SETUP GAMER 3D (Fondo)</h3>
                   <p>Modelado y texturizado completo de mi setup ideal en Blender. Es el modelo interactivo que puedes ver de fondo en esta página, cargado con Three.js.</p>
+                  
+                  <!-- Controles Interactivos del Setup -->
+                  <div class="project-controls">
+                    <div class="control-group">
+                      <label>Color de Iluminación RGB</label>
+                      <div class="color-palette">
+                        <button class="color-btn" data-color="#00f3ff" style="background-color: #00f3ff;"></button>
+                        <button class="color-btn" data-color="#ff00ff" style="background-color: #ff00ff;"></button>
+                        <button class="color-btn" data-color="#00ff66" style="background-color: #00ff66;"></button>
+                        <button class="color-btn" data-color="#ff9900" style="background-color: #ff9900;"></button>
+                        <button class="color-btn" data-color="#ffffff" style="background-color: #ffffff;"></button>
+                      </div>
+                    </div>
+                    <div class="control-group">
+                      <label>Intensidad de Luz Ambiental</label>
+                      <input type="range" id="light-intensity-slider" class="cyber-slider" min="0" max="5" step="0.1" value="2.0">
+                    </div>
+                  </div>
+
                   <div class="project-tags">
                     <span class="cyber-tag">Blender</span>
                     <span class="cyber-tag">Three.js</span>

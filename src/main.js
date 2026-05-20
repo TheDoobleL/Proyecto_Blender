@@ -112,6 +112,42 @@ neonToggleBtn.addEventListener('click', () => {
     updateSceneLights();
 });
 
+// --- 2.5 Global Theme Toggle (Dark/Light Mode) ---
+const themeToggleBtn = document.getElementById('global-theme-toggle');
+const iconSun = document.getElementById('theme-icon-sun');
+const iconMoon = document.getElementById('theme-icon-moon');
+
+// Verificamos estado inicial
+let isLightMode = false;
+
+if (themeToggleBtn) {
+    themeToggleBtn.addEventListener('click', () => {
+        isLightMode = !isLightMode;
+        
+        if (isLightMode) {
+            // Cambiar a Light Mode
+            document.documentElement.setAttribute('data-theme', 'light');
+            iconSun.style.display = 'none';
+            iconMoon.style.display = 'block';
+            
+            // Actualizar fondos 3D para combinar con Light Mode
+            if (scene) scene.background.set('#f0f4f8');
+            if (scene.fog) scene.fog.color.set('#f0f4f8');
+            if (projectScene) projectScene.background.set('#f0f4f8');
+        } else {
+            // Cambiar a Dark Mode
+            document.documentElement.setAttribute('data-theme', 'dark');
+            iconSun.style.display = 'block';
+            iconMoon.style.display = 'none';
+            
+            // Restaurar fondos 3D originales
+            if (scene) scene.background.set('#050608');
+            if (scene.fog) scene.fog.color.set('#050608');
+            if (projectScene) projectScene.background.set('#050608');
+        }
+    });
+}
+
 // --- 3. Three.js Scene Setup (Cyberpunk) ---
 const container = document.getElementById('canvas-container');
 const loadingIndicator = document.getElementById('loading-indicator');
@@ -320,6 +356,45 @@ if (projectContainer) {
             if (projectLoading) projectLoading.innerText = '> ERROR_DE_CARGA';
         }
     );
+
+    // --- 5.1 Project UI Controls (Color & Light) ---
+    const colorButtons = document.querySelectorAll('.color-btn');
+    const lightSlider = document.getElementById('light-intensity-slider');
+
+    // Cambiar el color de las luces del setup para teñir el ambiente
+    colorButtons.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            // Actualizar estado visual del botón
+            colorButtons.forEach(b => b.classList.remove('active-color'));
+            e.target.classList.add('active-color');
+            
+            // Obtener el color seleccionado
+            const hexColor = e.target.getAttribute('data-color');
+            
+            // Teñir las luces que apuntan al modelo
+            pDirLight.color.set(hexColor);
+            pPointLight.color.set(hexColor);
+            
+            // Opcional: También teñir la luz de rim si existiera, o dar un toque neón extra
+        });
+    });
+
+    // Cambiar la intensidad de las luces mediante el slider
+    if (lightSlider) {
+        // Guardamos las intensidades base originales para escalarlas
+        const baseAmbient = 0.5;
+        const baseDir = 1.5;
+        const basePoint = 2.0;
+
+        lightSlider.addEventListener('input', (e) => {
+            const factor = parseFloat(e.target.value); // Va de 0 a 5
+            
+            // Multiplicamos las luces por el factor del slider
+            pAmbientLight.intensity = baseAmbient * (factor / 2.0);
+            pDirLight.intensity = baseDir * (factor / 2.0);
+            pPointLight.intensity = basePoint * (factor / 2.0);
+        });
+    }
 }
 
 // --- 6. Animation Loop & Resize Handler ---
