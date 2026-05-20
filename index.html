@@ -23,6 +23,14 @@
           <div class="logo">
             <span class="logo-accent">&lt;</span>SYS<span class="logo-accent">.DEV/&gt;</span>
           </div>
+          <!-- Botón de menú hamburguesa para móviles -->
+          <button id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Abrir menú">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--neon-cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
           <nav>
             <ul class="nav-links">
               <li><a href="#home" class="active" data-target="home">INICIO</a></li>
@@ -122,17 +130,18 @@
           <div class="container glass-panel">
             <h2 class="section-title">ARCHIVOS DE PROYECTO</h2>
             <div class="projects-grid">
-              <!-- Project 1 (Rive Integration Placeholder) -->
-              <div class="project-card cyber-card">
-                <div class="project-media rive-placeholder" id="rive-container">
-                  <p class="placeholder-text blink">> ESPACIO_ASIGNADO: RIVE_CANVAS</p>
+              <!-- Project 1 (Blender 3D Setup) -->
+              <div class="project-card cyber-card featured-project">
+                <div class="project-media" id="project-3d-container" style="position: relative; overflow: hidden; background: #050608;">
+                  <p class="placeholder-text blink terminal-text" id="project-3d-loading" style="position: absolute; z-index: 2; top: 50%; left: 50%; transform: translate(-50%, -50%);">> CARGANDO_ENTORNO...</p>
                 </div>
                 <div class="project-info">
-                  <h3 class="accent-text">ANIMACIÓN VECTORIAL (RIVE)</h3>
-                  <p>Integración de animaciones fluidas interactivas en la web.</p>
+                  <h3 class="accent-text">SETUP GAMER 3D (Fondo)</h3>
+                  <p>Modelado y texturizado completo de mi setup ideal en Blender. Es el modelo interactivo que puedes ver de fondo en esta página, cargado con Three.js.</p>
                   <div class="project-tags">
-                    <span class="cyber-tag">Rive</span>
-                    <span class="cyber-tag">JavaScript</span>
+                    <span class="cyber-tag">Blender</span>
+                    <span class="cyber-tag">Three.js</span>
+                    <span class="cyber-tag">WebGL</span>
                   </div>
                 </div>
               </div>

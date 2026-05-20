@@ -5,10 +5,23 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 
 // --- 1. SPA Navigation Logic ---
 const navLinks = document.querySelectorAll('.nav-links a');
+const navLinksContainer = document.querySelector('.nav-links');
 const sectionScreens = document.querySelectorAll('.section-screen');
 const buttonsWithNavigate = document.querySelectorAll('[data-navigate]');
+const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+
+// Alternar menú móvil
+if (mobileMenuBtn) {
+    mobileMenuBtn.addEventListener('click', () => {
+        navLinksContainer.classList.toggle('mobile-active');
+    });
+}
 
 function navigateTo(targetId) {
+    // Cerrar el menú móvil automáticamente al hacer clic en un enlace
+    if (navLinksContainer.classList.contains('mobile-active')) {
+        navLinksContainer.classList.remove('mobile-active');
+    }
     // Hide all sections
     sectionScreens.forEach(section => {
         section.classList.remove('active-screen');
@@ -23,6 +36,11 @@ function navigateTo(targetId) {
     const targetSection = document.getElementById(targetId);
     if (targetSection) {
         targetSection.classList.add('active-screen');
+        
+        // Forzar actualización de tamaño de los canvas (Three.js) ahora que el contenedor es visible
+        setTimeout(() => {
+            window.dispatchEvent(new Event('resize'));
+        }, 50);
     }
     
     // Activate target link
@@ -205,9 +223,8 @@ function createPlaceholder() {
     scene.add(gridHelper);
 }
 
-// TODO: REEMPLAZA ESTA RUTA POR LA DE TU ARCHIVO .GLB
+// Devolvemos el fondo original al contenedor principal
 const MODEL_URL = ''; 
-
 if (MODEL_URL) {
     gltfLoader.load(
         MODEL_URL,
@@ -248,7 +265,64 @@ if (MODEL_URL) {
     }, 1000);
 }
 
-// --- 5. Animation Loop & Resize Handler ---
+// --- 5. Project 3D Scene Setup ---
+const projectContainer = document.getElementById('project-3d-container');
+const projectLoading = document.getElementById('project-3d-loading');
+let projectRenderer, projectScene, projectCamera, projectControls;
+
+if (projectContainer) {
+    projectScene = new THREE.Scene();
+    projectScene.background = new THREE.Color('#050608');
+    
+    projectCamera = new THREE.PerspectiveCamera(45, projectContainer.clientWidth / projectContainer.clientHeight, 0.1, 100);
+    projectCamera.position.set(4, 3, 6);
+    
+    projectRenderer = new THREE.WebGLRenderer({ antialias: true });
+    projectRenderer.setSize(projectContainer.clientWidth, projectContainer.clientHeight);
+    projectRenderer.setPixelRatio(window.devicePixelRatio);
+    projectContainer.appendChild(projectRenderer.domElement);
+    
+    projectControls = new OrbitControls(projectCamera, projectRenderer.domElement);
+    projectControls.enableDamping = true;
+    projectControls.dampingFactor = 0.05;
+    projectControls.autoRotate = true;
+    projectControls.autoRotateSpeed = 1.0;
+    
+    const pAmbientLight = new THREE.AmbientLight(0xffffff, 0.5);
+    projectScene.add(pAmbientLight);
+    
+    const pDirLight = new THREE.DirectionalLight(0xff00ff, 1.5);
+    pDirLight.position.set(5, 5, 5);
+    projectScene.add(pDirLight);
+    
+    const pPointLight = new THREE.PointLight(0x00f3ff, 2.0, 10);
+    pPointLight.position.set(-2, 2, -2);
+    projectScene.add(pPointLight);
+    
+    gltfLoader.load(
+        '/Setup_Gamer.glb',
+        (gltf) => {
+            const model = gltf.scene;
+            // Adjust model for smaller container
+            model.scale.set(0.8, 0.8, 0.8);
+            model.position.set(0, -0.5, 0);
+            projectScene.add(model);
+            if (projectLoading) projectLoading.style.display = 'none';
+        },
+        (progress) => {
+            if (projectLoading) {
+                const percent = Math.round((progress.loaded / progress.total) * 100);
+                projectLoading.innerText = `> CARGANDO_MODELO: ${percent}%`;
+            }
+        },
+        (error) => {
+            console.error('Error loading project model', error);
+            if (projectLoading) projectLoading.innerText = '> ERROR_DE_CARGA';
+        }
+    );
+}
+
+// --- 6. Animation Loop & Resize Handler ---
 const clock = new THREE.Clock();
 
 function animate() {
@@ -256,12 +330,18 @@ function animate() {
     
     controls.update();
     
-    // Flicker monitor glow slightly
+    // Flicker monitor glow slightly for main scene
     const elapsedTime = clock.getElapsedTime();
     const flicker = Math.random() * 0.2;
     monitorGlow.intensity = 3.0 + Math.sin(elapsedTime * 4) * 0.5 + flicker;
 
     renderer.render(scene, camera);
+    
+    // Render project scene if active
+    if (projectRenderer && projectScene && projectCamera) {
+        projectControls.update();
+        projectRenderer.render(projectScene, projectCamera);
+    }
 }
 
 // Handle window resize
@@ -269,6 +349,12 @@ window.addEventListener('resize', () => {
     camera.aspect = container.clientWidth / container.clientHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(container.clientWidth, container.clientHeight);
+    
+    if (projectContainer && projectRenderer) {
+        projectCamera.aspect = projectContainer.clientWidth / projectContainer.clientHeight;
+        projectCamera.updateProjectionMatrix();
+        projectRenderer.setSize(projectContainer.clientWidth, projectContainer.clientHeight);
+    }
 });
 
 // Start loop
